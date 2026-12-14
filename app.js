@@ -307,6 +307,10 @@ function renderReading() {
 function highlight(i) {
   if (i === state.current) return;
   state.current = i;
+  // The iPhone voice has no timeline, so the bar shows how many parts have been read.
+  if (state.mode === "apple" && state.chunks.length) {
+    $("fill").style.width = `${Math.max(0, Math.min(1, i / state.chunks.length)) * 100}%`;
+  }
   const ps = $("reading").children;
   for (let k = 0; k < ps.length; k++) {
     ps[k].classList.toggle("now", k === i);
