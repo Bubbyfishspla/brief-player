@@ -1,8 +1,11 @@
 // Keeps the app itself available offline. Brief data is never fetched through here: the page
 // talks to api.github.com directly and keeps its own saved copy.
-const SHELL = "brief-shell-v5";
+const SHELL = "brief-shell-v6";
 const ICONS = ["scout", "sunrise", "waves", "night", "ocean", "mono", "play"];
-const FILES = ["./", "index.html", "style.css?v=5", "app.js?v=5", "manifest.webmanifest",
+const FONTS = ["atkinson-hyperlegible-next-latin-400-normal", "atkinson-hyperlegible-next-latin-700-normal",
+  "newsreader-latin-400-normal", "newsreader-latin-500-normal"];
+const FILES = ["./", "index.html", "style.css?v=6", "app.js?v=6", "manifest.webmanifest",
+  ...FONTS.map((n) => `fonts/${n}.woff2`),
   ...ICONS.filter((n) => n !== "scout").map((n) => `manifest-${n}.webmanifest`),
   ...ICONS.flatMap((n) => [`icons/${n}-180.png`, `icons/${n}-192.png`, `icons/${n}-512.png`])];
 

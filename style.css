@@ -1,133 +1,271 @@
-:root {
-  color-scheme: light dark;
-  --bg: #f4f3fb;
-  --text: #15142b;
-  --muted: #5d5b78;
-  --card: rgba(255, 255, 255, 0.82);
-  --line: rgba(20, 20, 60, 0.1);
-  --accent: #4d52f2;
-  --accent-grad: linear-gradient(135deg, #5c4dff, #2a9efa);
-  --now: rgba(77, 82, 242, 0.14);
-  --a1: #ffb885; --a2: #ff8cb8; --a3: #73b3ff;
+/* Morning Brief player.
+   Built for listening while getting ready or driving: the controls sit in a deck at the bottom,
+   in thumb reach, and the read-along works like a teleprompter. Colors come from the app icons;
+   a light version follows the phone's setting. */
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("fonts/atkinson-hyperlegible-next-latin-400-normal.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
 }
-@media (prefers-color-scheme: dark) {
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("fonts/atkinson-hyperlegible-next-latin-700-normal.woff2") format("woff2");
+  font-weight: 700; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Newsreader";
+  src: url("fonts/newsreader-latin-400-normal.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Newsreader";
+  src: url("fonts/newsreader-latin-500-normal.woff2") format("woff2");
+  font-weight: 500; font-style: normal; font-display: swap;
+}
+
+:root {
+  color-scheme: dark light;
+  /* Blue hour: the indigo of the Scout icon with the peach sun of the Sunrise icon. */
+  --ink: #12143a;        /* page */
+  --deck: #1b1e52;       /* control deck, sheets */
+  --raised: #2a2e6e;     /* keys, inputs, track */
+  --text: #eef0ff;
+  --muted: #a3a8d6;
+  --faint: #868bc0;
+  --line: rgba(238, 240, 255, 0.13);
+  --sun: #ffbf9e;        /* play key, progress, current line */
+  --sun-ink: #12143a;    /* icons on the sun */
+  --sun-text: #ffbf9e;   /* peach used as text */
+  --fill: #ffbf9e;       /* progress fill, 3:1 or more against the track */
+  --focus: #ffbf9e;
+  --now-wash: rgba(255, 191, 158, 0.1);
+  --danger: #ff9b9b;
+  --sky-1: rgba(255, 160, 130, 0.2);
+  --sky-2: rgba(130, 110, 255, 0.22);
+
+  --ui: "Atkinson Hyperlegible Next", -apple-system, system-ui, sans-serif;
+  --read: "Newsreader", "Iowan Old Style", Georgia, serif;
+
+  --deck-h: 196px;
+}
+@media (prefers-color-scheme: light) {
   :root {
-    --bg: #0e0d1f;
-    --text: #f2f1ff;
-    --muted: #a6a4c4;
-    --card: rgba(255, 255, 255, 0.075);
-    --line: rgba(255, 255, 255, 0.1);
-    --accent: #8f99ff;
-    --now: rgba(143, 153, 255, 0.2);
+    --ink: #eef0fb;
+    --deck: #ffffff;
+    --raised: #dfe2f5;
+    --text: #181b4f;
+    --muted: #535894;
+    --faint: #62679b;
+    --line: rgba(24, 27, 79, 0.12);
+    --sun: #ff9f7c;
+    --sun-ink: #181b4f;
+    --sun-text: #b23d1c;
+    --fill: #c4532d;
+    --focus: #b23d1c;
+    --now-wash: rgba(255, 159, 124, 0.16);
+    --danger: #c0352b;
+    --sky-1: rgba(255, 150, 115, 0.26);
+    --sky-2: rgba(120, 110, 255, 0.16);
   }
 }
-body.day { --a1: #59a0ff; --a2: #4dd9f2; --a3: #8073ff; }
-body.dusk { --a1: #ff9e59; --a2: #f261b3; --a3: #8c66ff; }
-body.night { --a1: #5c57ff; --a2: #9e5cfa; --a3: #2973f2; }
+/* The glow at the top follows the time of day; app.js sets the class. */
+body.day   { --sky-1: rgba(120, 170, 255, 0.22); --sky-2: rgba(255, 191, 158, 0.1); }
+body.dusk  { --sky-1: rgba(255, 120, 140, 0.2);  --sky-2: rgba(160, 110, 240, 0.18); }
+body.night { --sky-1: rgba(110, 100, 255, 0.16); --sky-2: rgba(70, 80, 190, 0.12); }
 
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--bg); color: var(--text); }
+html, body { margin: 0; background: var(--ink); color: var(--text); }
 body {
-  font: 17px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  font: 17px/1.5 var(--ui);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   min-height: 100vh;
 }
-button { font: inherit; color: inherit; }
+button { font: inherit; color: inherit; cursor: pointer; }
 [hidden] { display: none !important; }
-
-.aurora { position: fixed; inset: 0 0 auto 0; height: 420px; overflow: hidden; z-index: 0; pointer-events: none; }
-.aurora i { position: absolute; width: 70vw; height: 70vw; max-width: 460px; max-height: 460px; border-radius: 50%; filter: blur(70px); opacity: 0.55; }
-.aurora i:nth-child(1) { background: var(--a1); top: -140px; left: -80px; }
-.aurora i:nth-child(2) { background: var(--a2); top: -60px; right: -120px; }
-.aurora i:nth-child(3) { background: var(--a3); top: 90px; left: 25%; opacity: 0.4; }
-.aurora::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 40%, var(--bg)); }
-
-main {
-  position: relative; z-index: 1; max-width: 640px; margin: 0 auto;
-  padding: calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 40px);
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
 }
 
-.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
-.eyebrow { margin: 0; font-size: 15px; font-weight: 600; color: var(--muted); }
-h1 { margin: 2px 0 4px; font-size: 30px; line-height: 1.15; letter-spacing: -0.02em; }
-.sub { margin: 0; color: var(--muted); font-size: 15px; }
-.top-buttons { display: flex; gap: 8px; }
+.sky {
+  position: fixed; inset: 0 0 auto 0; height: 340px; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(120% 90% at 18% -20%, var(--sky-1), transparent 62%),
+    radial-gradient(90% 70% at 100% -10%, var(--sky-2), transparent 60%);
+}
+
+/* ------------------------------------------------------------ header */
+
+.top, main { position: relative; z-index: 1; max-width: 620px; margin: 0 auto; padding-left: 22px; padding-right: 22px; }
+.top {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;
+  padding-top: calc(env(safe-area-inset-top) + 22px);
+}
+.greeting { margin: 0; font-size: 17px; color: var(--muted); }
+h1 {
+  margin: 2px 0 2px; font-family: var(--read); font-weight: 500;
+  font-size: clamp(32px, 9vw, 44px); line-height: 1.08; letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.date { margin: 6px 0 0; font-size: 17px; font-weight: 700; color: var(--sun-text); }
+.date:empty { display: none; }
+.top-buttons { display: flex; gap: 10px; padding-top: 2px; }
 .icon-btn {
-  width: 42px; height: 42px; border-radius: 50%; border: 0; background: var(--card);
-  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); display: grid; place-items: center;
+  width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--deck) 70%, transparent); display: grid; place-items: center;
 }
-.icon-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.icon-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .icon-btn.spin svg { animation: spin 0.9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.card {
-  background: var(--card); border-radius: 26px; padding: 20px; margin-bottom: 14px;
-  backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid var(--line);
-}
-.card h2 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+/* ------------------------------------------------------------ body */
 
-.player { display: flex; align-items: center; gap: 18px; }
-.play {
-  flex: none; width: 84px; height: 84px; border-radius: 50%; border: 0; background: var(--accent-grad);
-  display: grid; place-items: center; box-shadow: 0 10px 30px rgba(77, 82, 242, 0.35);
+main { padding-top: 18px; padding-bottom: calc(var(--deck-h) + env(safe-area-inset-bottom) + 32px); }
+
+.status { min-height: 1.5em; margin: 0 0 18px; font-size: 16px; color: var(--muted); }
+.status:empty { margin-bottom: 6px; }
+.status.warn { color: var(--sun-text); }
+
+/* Read-along: the part being spoken is large and fully lit, the rest steps back. */
+.prompter { margin: 0 0 40px; }
+#reading p {
+  position: relative; margin: 0 -14px; padding: 10px 14px 10px 18px; border-radius: 14px;
+  font-family: var(--read); font-size: 21px; line-height: 1.55; color: var(--muted);
+  cursor: pointer; transition: color 0.25s, background-color 0.25s;
+  scroll-margin-bottom: calc(var(--deck-h) + 24px);
 }
-.play:disabled { opacity: 0.45; box-shadow: none; }
-.play svg { width: 38px; height: 38px; fill: #fff; }
+#reading p::before {
+  content: ""; position: absolute; left: 4px; top: 14px; bottom: 14px; width: 4px; border-radius: 2px;
+  background: transparent; transition: background-color 0.25s;
+}
+#reading p.now { color: var(--text); background: var(--now-wash); }
+#reading p.now::before { background: var(--sun); }
+#reading p.done { color: var(--faint); }
+
+/* The written brief, for a glance at a red light's worth of time. */
+.written { border-top: 1px solid var(--line); }
+.section { padding: 22px 0 6px; border-bottom: 1px solid var(--line); }
+.section h2 { margin: 0 0 8px; font-size: 20px; line-height: 1.3; font-weight: 700; }
+.section ul { margin: 0 0 16px; padding: 0; list-style: none; }
+.section li { position: relative; margin: 0 0 10px; padding-left: 20px; font-size: 17px; line-height: 1.5; }
+.section li::before {
+  content: ""; position: absolute; left: 2px; top: 0.62em; width: 7px; height: 7px; border-radius: 50%; background: var(--sun);
+}
+.written:empty { border-top: 0; }
+
+/* ------------------------------------------------------------ control deck */
+
+.deck {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+  padding: 6px max(18px, calc((100vw - 620px) / 2 + 18px)) calc(env(safe-area-inset-bottom) + 14px);
+  background: var(--deck); border-top: 1px solid var(--line);
+  box-shadow: 0 -18px 40px -24px rgba(0, 0, 0, 0.55);
+}
+
+.bar { position: relative; height: 36px; display: flex; align-items: center; cursor: pointer; touch-action: none; }
+.bar::after {
+  content: ""; position: absolute; left: 0; right: 0; height: 8px; border-radius: 4px; background: var(--raised);
+}
+.fill { position: relative; z-index: 1; height: 8px; width: 0; border-radius: 4px; background: var(--fill); }
+.fill::after {
+  content: ""; position: absolute; right: -9px; top: 50%; width: 18px; height: 18px; margin-top: -9px;
+  border-radius: 50%; background: var(--fill); box-shadow: 0 0 0 4px var(--deck);
+}
+/* The iPhone voice can't seek by time, so the bar shows no handle then. */
+.deck:has(#total:empty) .bar { cursor: default; }
+.deck:has(#total:empty) .fill::after { display: none; }
+.times {
+  display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; margin-top: -2px;
+  font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums;
+}
+#total { text-align: right; }
+#voice-label { color: var(--muted); }
+
+.keys { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 10px; }
+.key {
+  flex: none; width: 60px; height: 60px; border: 0; border-radius: 50%; background: transparent;
+  display: grid; place-items: center; color: var(--text);
+}
+.key:active { background: var(--raised); }
+.key svg { width: 34px; height: 34px; overflow: visible; }
+.key .stroke { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.key .solid { fill: currentColor; }
+.key text { fill: currentColor; font: 700 11px var(--ui); text-anchor: middle; }
+
+.play {
+  flex: none; width: 88px; height: 88px; border-radius: 50%; border: 0; background: var(--sun);
+  display: grid; place-items: center; color: var(--sun-ink);
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--sun) 16%, transparent);
+  transition: transform 0.12s, box-shadow 0.3s;
+}
+.play svg { width: 40px; height: 40px; fill: currentColor; }
 .play .i-pause { display: none; }
 .play.playing .i-play { display: none; }
 .play.playing .i-pause { display: block; }
-.play:active { transform: scale(0.96); }
-.transport { flex: 1; min-width: 0; }
-.bar { height: 22px; display: flex; align-items: center; cursor: pointer; touch-action: none; }
-.bar::before { content: ""; position: absolute; }
-.bar { position: relative; }
-.bar::after { content: ""; position: absolute; left: 0; right: 0; height: 5px; border-radius: 3px; background: var(--line); }
-.fill { position: relative; z-index: 1; height: 5px; width: 0; border-radius: 3px; background: var(--accent-grad); }
-.times { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.skips { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
-.pill {
-  border: 0; border-radius: 999px; padding: 8px 13px; background: var(--line); font-size: 14px; font-weight: 600;
-}
-.pill.strong { background: var(--accent); color: #fff; }
-.pill.danger { color: #e5484d; }
+.play.playing { box-shadow: 0 0 0 12px color-mix(in srgb, var(--sun) 22%, transparent); }
+.play:active { transform: scale(0.95); }
+.play:disabled { background: var(--raised); color: var(--faint); box-shadow: none; cursor: default; }
 
-.status { min-height: 1.2em; margin: 0 6px 14px; font-size: 14px; color: var(--muted); }
-.status.warn { color: #d9822b; }
-
-#reading p {
-  margin: 0 -10px; padding: 8px 10px; border-radius: 12px; font-size: 19px; line-height: 1.5;
-  color: var(--muted); cursor: pointer; transition: background 0.25s, color 0.25s;
-}
-#reading p.now { background: var(--now); color: var(--text); }
-#reading p.done { color: var(--text); opacity: 0.75; }
-
-.section ul { margin: 0; padding-left: 20px; }
-.section li { margin: 6px 0; }
+/* ------------------------------------------------------------ settings sheet */
 
 dialog {
-  width: min(92vw, 460px); border: 0; border-radius: 24px; padding: 22px; background: var(--bg); color: var(--text);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+  width: 100%; max-width: 560px; max-height: calc(100dvh - 24px); overflow-y: auto;
+  margin: auto auto 0; border: 0; border-radius: 26px 26px 0 0;
+  padding: 26px 24px calc(env(safe-area-inset-bottom) + 22px);
+  background: var(--deck); color: var(--text); box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.4);
 }
-dialog::backdrop { background: rgba(10, 10, 30, 0.45); }
-dialog h2 { margin: 0 0 14px; font-size: 20px; }
-dialog label { display: block; margin-bottom: 14px; font-size: 14px; font-weight: 600; color: var(--muted); }
+@media (min-width: 640px) { dialog { margin: auto; border-radius: 26px; } }
+dialog::backdrop { background: rgba(8, 9, 30, 0.6); }
+dialog h2 { margin: 0 0 18px; font-family: var(--read); font-weight: 500; font-size: 30px; line-height: 1.1; }
+dialog label { display: block; margin-bottom: 16px; font-size: 16px; font-weight: 700; }
 dialog input:not([type=range]) {
-  display: block; width: 100%; margin-top: 6px; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line);
-  background: var(--card); color: var(--text); font: 16px ui-monospace, SFMono-Regular, Menlo, monospace;
+  display: block; width: 100%; margin-top: 8px; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--raised); color: var(--text); font: 17px var(--ui);
 }
-dialog input[type=range] { width: 100%; margin-top: 8px; accent-color: var(--accent); }
-.hint { margin: -6px 0 14px; font-size: 13px; color: var(--muted); }
-.row { display: flex; align-items: center; gap: 8px; }
+dialog input[type=range] { width: 100%; margin-top: 12px; accent-color: var(--sun); }
+.hint { margin: -6px 0 18px; font-size: 15px; line-height: 1.45; color: var(--muted); }
+.result { min-height: 1.45em; margin: 0 0 14px; font-size: 15px; font-weight: 700; color: var(--sun-text); }
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .spacer { flex: 1; }
+.btn {
+  min-height: 48px; border: 0; border-radius: 999px; padding: 10px 20px; background: var(--raised);
+  font-size: 16px; font-weight: 700;
+}
+.btn.strong { background: var(--sun); color: var(--sun-ink); }
+.btn.danger { background: transparent; color: var(--danger); padding-left: 4px; padding-right: 4px; }
 
-fieldset.icons { border: 0; margin: 0 0 14px; padding: 0; }
-fieldset.icons legend { padding: 0; margin-bottom: 8px; font-size: 14px; font-weight: 600; color: var(--muted); }
-.icon-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-.icon-choice { border: 0; background: none; padding: 0; text-align: center; font-size: 12px; color: var(--muted); }
-.icon-choice img { display: block; width: 100%; aspect-ratio: 1; border-radius: 22%; outline: 3px solid transparent; outline-offset: 2px; transition: outline-color 0.15s; }
-.icon-choice[aria-checked="true"] img { outline-color: var(--accent); }
-.icon-choice[aria-checked="true"] { color: var(--text); font-weight: 600; }
-.icon-choice span { display: block; margin-top: 4px; }
-fieldset.icons .hint { margin: 10px 0 0; }
-dialog { max-height: calc(100dvh - 40px); overflow-y: auto; }
+fieldset.icons { border: 0; margin: 4px 0 16px; padding: 0; }
+fieldset.icons legend { padding: 0; margin-bottom: 10px; font-size: 16px; font-weight: 700; }
+.icon-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.icon-choice { border: 0; background: none; padding: 0; text-align: center; font-size: 14px; color: var(--muted); }
+.icon-choice img {
+  display: block; width: 100%; aspect-ratio: 1; border-radius: 22%;
+  outline: 3px solid transparent; outline-offset: 3px; transition: outline-color 0.15s;
+}
+.icon-choice[aria-checked="true"] img { outline-color: var(--focus); }
+.icon-choice[aria-checked="true"] { color: var(--text); font-weight: 700; }
+.icon-choice span { display: block; margin-top: 6px; }
+fieldset.icons .hint { margin: 12px 0 0; }
+
+/* ------------------------------------------------------------ small phones, motion */
+
+@media (max-width: 360px) {
+  .key { width: 52px; height: 52px; }
+  .play { width: 78px; height: 78px; }
+  #reading p { font-size: 19px; }
+}
+/* Phone turned sideways: a slimmer deck so the read-along keeps some room. */
+@media (max-height: 500px) {
+  :root { --deck-h: 132px; }
+  .bar { height: 28px; }
+  .keys { margin-top: 2px; }
+  .key { width: 52px; height: 52px; }
+  .play { width: 64px; height: 64px; }
+  .play svg { width: 30px; height: 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+  .icon-btn.spin svg { animation: none; opacity: 0.5; }
+}
