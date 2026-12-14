@@ -278,7 +278,7 @@ function renderSections(sections) {
   for (const sec of sections) {
     if (!sec || !Array.isArray(sec.items) || !sec.items.length) continue;
     const card = document.createElement("section");
-    card.className = "card section";
+    card.className = "section";
     const h = document.createElement("h2");
     h.textContent = String(sec.title || "");
     const ul = document.createElement("ul");
@@ -313,7 +313,8 @@ function highlight(i) {
     ps[k].classList.toggle("done", k < i);
   }
   if (i >= 0 && ps[i] && document.visibilityState === "visible") {
-    ps[i].scrollIntoView({ behavior: "smooth", block: "center" });
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    ps[i].scrollIntoView({ behavior: still ? "auto" : "smooth", block: "center" });
   }
 }
 

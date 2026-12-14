@@ -5,68 +5,75 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://api.github.com; media-src 'self' blob:; manifest-src 'self'; worker-src 'self'">
   <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#0e0d1f">
+  <meta name="theme-color" content="#12143a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Brief">
   <link rel="apple-touch-icon" id="touch-icon" href="icons/scout-180.png">
   <link rel="manifest" id="manifest-link" href="manifest.webmanifest">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="preload" href="fonts/atkinson-hyperlegible-next-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=6">
   <title>Morning Brief</title>
 </head>
 <body>
-  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="sky" aria-hidden="true"></div>
+
+  <header class="top">
+    <div class="heading">
+      <p class="greeting" id="greeting">Good morning</p>
+      <h1 id="title">Your brief</h1>
+      <p class="date" id="subtitle"></p>
+    </div>
+    <div class="top-buttons">
+      <button class="icon-btn" id="refresh" aria-label="Check for a new brief">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>
+      </button>
+      <button class="icon-btn" id="open-settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+      </button>
+    </div>
+  </header>
 
   <main id="app">
-    <header class="top">
-      <div>
-        <p class="eyebrow" id="greeting">Good morning</p>
-        <h1 id="title">Your brief</h1>
-        <p class="sub" id="subtitle"></p>
-      </div>
-      <div class="top-buttons">
-        <button class="icon-btn" id="refresh" aria-label="Check for a new brief">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>
-        </button>
-        <button class="icon-btn" id="open-settings" aria-label="Settings">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg>
-        </button>
-      </div>
-    </header>
-
-    <section class="card player" aria-label="Player">
-      <button id="play" class="play" aria-label="Play" disabled>
-        <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
-        <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
-      </button>
-      <div class="transport">
-        <div class="bar" id="bar"><div class="fill" id="fill"></div></div>
-        <div class="times"><span id="elapsed">0:00</span><span id="voice-label"></span><span id="total">0:00</span></div>
-        <div class="skips">
-          <button class="pill" id="back" aria-label="Back 15 seconds">−15s</button>
-          <button class="pill" id="prev" aria-label="Previous part">Prev</button>
-          <button class="pill" id="next" aria-label="Next part">Next</button>
-          <button class="pill" id="fwd" aria-label="Forward 15 seconds">+15s</button>
-        </div>
-      </div>
-    </section>
-
     <p class="status" id="status" role="status"></p>
 
-    <section class="card" id="reading-card" hidden>
-      <h2>Read along</h2>
+    <section class="prompter" id="reading-card" aria-labelledby="reading-title" hidden>
+      <h2 id="reading-title" class="visually-hidden">Read along</h2>
       <div id="reading"></div>
     </section>
 
-    <div id="sections"></div>
+    <div id="sections" class="written"></div>
 
     <audio id="audio" preload="auto" playsinline></audio>
   </main>
 
-  <dialog id="settings">
+  <footer class="deck" aria-label="Player">
+    <div class="bar" id="bar"><div class="fill" id="fill"></div></div>
+    <div class="times"><span id="elapsed">0:00</span><span id="voice-label"></span><span id="total">0:00</span></div>
+    <div class="keys">
+      <button class="key" id="back" aria-label="Back 15 seconds">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path class="stroke" d="M9.5 8.5A10 10 0 1 1 6 16"/><path class="solid" d="M9.5 3.5v6h6z"/><text x="16.5" y="20.5">15</text></svg>
+      </button>
+      <button class="key" id="prev" aria-label="Previous part">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path class="solid" d="M9 8h3v16H9zM25 8v16L13 16z"/></svg>
+      </button>
+      <button id="play" class="play" aria-label="Play" disabled>
+        <svg class="i-play" viewBox="0 0 32 32" aria-hidden="true"><path d="M11 7.5v17l14-8.5z"/></svg>
+        <svg class="i-pause" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 7h5v18H9zM18 7h5v18h-5z"/></svg>
+      </button>
+      <button class="key" id="next" aria-label="Next part">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path class="solid" d="M23 8h-3v16h3zM7 8v16l12-8z"/></svg>
+      </button>
+      <button class="key" id="fwd" aria-label="Forward 15 seconds">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path class="stroke" d="M22.5 8.5A10 10 0 1 0 26 16"/><path class="solid" d="M22.5 3.5v6h-6z"/><text x="15.5" y="20.5">15</text></svg>
+      </button>
+    </div>
+  </footer>
+
+  <dialog id="settings" aria-labelledby="settings-title">
     <form method="dialog" id="settings-form">
-      <h2>Settings</h2>
+      <h2 id="settings-title">Settings</h2>
       <label>Brief repository
         <input id="repo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="owner/name">
       </label>
@@ -82,16 +89,16 @@
         <div class="icon-grid" id="icon-grid"></div>
         <p class="hint" id="icon-hint"></p>
       </fieldset>
-      <p class="hint" id="settings-result" role="status"></p>
+      <p class="result" id="settings-result" role="status"></p>
       <div class="row">
-        <button type="button" class="pill danger" id="forget">Remove token</button>
+        <button type="button" class="btn danger" id="forget">Remove token</button>
         <span class="spacer"></span>
-        <button type="button" class="pill" id="cancel">Cancel</button>
-        <button type="submit" class="pill strong" id="save">Save</button>
+        <button type="button" class="btn" id="cancel">Cancel</button>
+        <button type="submit" class="btn strong" id="save">Save</button>
       </div>
     </form>
   </dialog>
 
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

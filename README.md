@@ -32,3 +32,4 @@ it downloads the newest brief and its audio from a separate **private** repo
 | `index.html`, `style.css`, `app.js` | The app |
 | `sw.js` | Keeps the app working offline |
 | `manifest*.webmanifest`, `icons/` | Home Screen install, one manifest per icon choice |
+| `fonts/` | Atkinson Hyperlegible Next and Newsreader, kept here so they work offline (SIL Open Font License) |
