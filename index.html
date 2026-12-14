@@ -73,8 +73,8 @@
       <label>GitHub token (read-only)
         <input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…">
       </label>
-      <p class="hint">Stored only on this device. Make a fine-grained token with read-only <b>Contents</b> access to just the brief repository.</p>
-      <label>iPhone voice speed (used only if the natural voice isn't ready)
+      <p class="hint">The token stays on this phone. On GitHub, make a fine-grained token that can only read <b>Contents</b> of the brief repository.</p>
+      <label>iPhone voice speed (only used while the natural voice isn't ready)
         <input id="rate" type="range" min="0.8" max="1.4" step="0.05">
       </label>
       <fieldset class="icons">
@@ -84,7 +84,7 @@
       </fieldset>
       <p class="hint" id="settings-result" role="status"></p>
       <div class="row">
-        <button type="button" class="pill danger" id="forget">Forget token</button>
+        <button type="button" class="pill danger" id="forget">Remove token</button>
         <span class="spacer"></span>
         <button type="button" class="pill" id="cancel">Cancel</button>
         <button type="submit" class="pill strong" id="save">Save</button>

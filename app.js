@@ -171,7 +171,7 @@ async function load({ quiet = false } = {}) {
       $("refresh").classList.remove("spin");
       setStatus(e.status === 401
         ? "GitHub didn't accept the token. Open Settings and paste a new one."
-        : "The token can't see the brief repository. Check its repository access in Settings.", true);
+        : "The token can't open the brief repository. In Settings, check which repository the token can read.", true);
       showEmpty();
       return;
     }
@@ -208,14 +208,14 @@ function show(brief, timing, blob, offline) {
   const busy = isPlaying();
 
   if (!isNew && !audioArrived) {
-    setStatus(offline ? "Offline: playing your saved copy." : statusLine());
+    setStatus(offline ? "No connection. This is the copy saved on this phone." : statusLine());
     scheduleRecheck();
     return;
   }
   if (busy && !isNew && audioArrived && state.mode === "apple") {
     // Keep the iPhone voice going; the natural voice is used next time Play is pressed.
     state.pendingNatural = { timing, blob };
-    setStatus("The natural voice is ready and will be used next time you press Play.");
+    setStatus("The natural voice is ready. It starts the next time you press Play.");
     return;
   }
   stopAll();
@@ -227,7 +227,7 @@ function show(brief, timing, blob, offline) {
     : "";
   renderSections(brief.sections || []);
   useAudio(timing, blob);
-  setStatus(offline ? "Offline: showing your saved copy." : statusLine(), !offline && state.mode === "apple");
+  setStatus(offline ? "No connection. This is the copy saved on this phone." : statusLine(), !offline && state.mode === "apple");
   scheduleRecheck();
 }
 
@@ -260,7 +260,7 @@ function useAudio(timing, blob) {
 
 function statusLine() {
   if (state.mode === "natural") return "";
-  if (state.mode === "apple") return "The natural voice isn't ready yet, so Play uses the iPhone voice. I'll keep checking.";
+  if (state.mode === "apple") return "The natural voice isn't ready yet, so Play uses the iPhone voice. The app checks again every 30 seconds.";
   return "This brief has nothing to read aloud.";
 }
 
@@ -342,7 +342,7 @@ audio.addEventListener("play", () => setPlayingUi(true));
 audio.addEventListener("pause", () => setPlayingUi(false));
 audio.addEventListener("ended", () => { setPlayingUi(false); highlight(state.chunks.length); });
 audio.addEventListener("error", () => {
-  if (state.mode === "natural" && audio.getAttribute("src")) setStatus("The audio file wouldn't play. Pull down Refresh to try again.", true);
+  if (state.mode === "natural" && audio.getAttribute("src")) setStatus("The audio file wouldn't play. Tap the refresh button to download it again.", true);
 });
 
 // ---------------------------------------------------------------- iPhone voice fallback
@@ -538,7 +538,7 @@ function renderIconGrid() {
   grid.setAttribute("role", "radiogroup");
   $("icon-hint").textContent = isInstalled()
     ? "To see a new icon on your Home Screen, pick it in Safari, then remove Brief from your Home Screen and add it again. You'll need to paste your token again in the new copy."
-    : "Pick an icon before you tap Share › Add to Home Screen.";
+    : "Pick an icon here, then tap Share › Add to Home Screen.";
 }
 
 // ---------------------------------------------------------------- settings
@@ -548,7 +548,7 @@ function openSettings() {
   $("token").value = store.token;
   $("rate").value = store.rate;
   renderIconGrid();
-  $("settings-result").textContent = store.token ? "" : "Paste your read-only GitHub token to get started.";
+  $("settings-result").textContent = store.token ? "" : "Paste your read-only GitHub token to load your brief.";
   if (!$("settings").open) $("settings").showModal();
 }
 
@@ -562,7 +562,7 @@ $("forget").addEventListener("click", async () => {
   state.brief = null;
   state.timing = null;
   showEmpty();
-  $("settings-result").textContent = "Token and saved brief removed from this device.";
+  $("settings-result").textContent = "Token and saved brief removed from this phone.";
 });
 $("settings-form").addEventListener("submit", async (ev) => {
   ev.preventDefault();
