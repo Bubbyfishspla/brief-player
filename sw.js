@@ -1,8 +1,8 @@
 // Keeps the app itself available offline. Brief data is never fetched through here: the page
 // talks to api.github.com directly and keeps its own saved copy.
-const SHELL = "brief-shell-v2";
+const SHELL = "brief-shell-v3";
 const ICONS = ["scout", "sunrise", "waves", "night", "ocean", "mono", "play"];
-const FILES = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest",
+const FILES = ["./", "index.html", "style.css?v=3", "app.js?v=3", "manifest.webmanifest",
   ...ICONS.filter((n) => n !== "scout").map((n) => `manifest-${n}.webmanifest`),
   ...ICONS.flatMap((n) => [`icons/${n}-180.png`, `icons/${n}-192.png`, `icons/${n}-512.png`])];
 
@@ -18,12 +18,13 @@ self.addEventListener("activate", (e) => {
   );
 });
 
-// Network first so updates show up, with the cached copy when there's no signal.
+// Network first (always checking with the server) so updates show up, with the cached copy when
+// there's no signal. index.html loads app.js and style.css with ?v=N: bump N with every release.
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== self.location.origin || url.pathname.includes("/__brief/")) return;
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, { cache: "no-cache" })
       .then((res) => {
         if (res.ok) {
           const copy = res.clone();
