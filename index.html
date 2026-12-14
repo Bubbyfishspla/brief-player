@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://api.github.com; media-src 'self' blob:; manifest-src 'self'; worker-src 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0e0d1f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Brief">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <title>Morning Brief</title>
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <main id="app">
+    <header class="top">
+      <div>
+        <p class="eyebrow" id="greeting">Good morning</p>
+        <h1 id="title">Your brief</h1>
+        <p class="sub" id="subtitle"></p>
+      </div>
+      <div class="top-buttons">
+        <button class="icon-btn" id="refresh" aria-label="Check for a new brief">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>
+        </button>
+        <button class="icon-btn" id="open-settings" aria-label="Settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="card player" aria-label="Player">
+      <button id="play" class="play" aria-label="Play" disabled>
+        <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+        <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+      </button>
+      <div class="transport">
+        <div class="bar" id="bar"><div class="fill" id="fill"></div></div>
+        <div class="times"><span id="elapsed">0:00</span><span id="voice-label"></span><span id="total">0:00</span></div>
+        <div class="skips">
+          <button class="pill" id="back" aria-label="Back 15 seconds">−15s</button>
+          <button class="pill" id="prev" aria-label="Previous part">Prev</button>
+          <button class="pill" id="next" aria-label="Next part">Next</button>
+          <button class="pill" id="fwd" aria-label="Forward 15 seconds">+15s</button>
+        </div>
+      </div>
+    </section>
+
+    <p class="status" id="status" role="status"></p>
+
+    <section class="card" id="reading-card" hidden>
+      <h2>Read along</h2>
+      <div id="reading"></div>
+    </section>
+
+    <div id="sections"></div>
+
+    <audio id="audio" preload="auto" playsinline></audio>
+  </main>
+
+  <dialog id="settings">
+    <form method="dialog" id="settings-form">
+      <h2>Settings</h2>
+      <label>Brief repository
+        <input id="repo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="owner/name">
+      </label>
+      <label>GitHub token (read-only)
+        <input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…">
+      </label>
+      <p class="hint">Stored only on this device. Make a fine-grained token with read-only <b>Contents</b> access to just the brief repository.</p>
+      <label>iPhone voice speed (used only if the natural voice isn't ready)
+        <input id="rate" type="range" min="0.8" max="1.4" step="0.05">
+      </label>
+      <p class="hint" id="settings-result" role="status"></p>
+      <div class="row">
+        <button type="button" class="pill danger" id="forget">Forget token</button>
+        <span class="spacer"></span>
+        <button type="button" class="pill" id="cancel">Cancel</button>
+        <button type="submit" class="pill strong" id="save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

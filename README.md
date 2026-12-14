@@ -1,2 +1,31 @@
-# brief-player
-Web app that plays my morning brief
+# Morning Brief player
+
+A small web app (PWA) that plays the morning brief Claude writes. It holds **no brief data**:
+it downloads the newest brief and its audio from a separate **private** repo
+(`Bubbyfishspla/morning-brief` by default) with a read-only token that stays on your phone.
+
+- Natural Kokoro voice when the audio is ready, otherwise the iPhone's built-in voice.
+- Keeps playing with the screen locked; lock-screen and CarPlay/headphone controls.
+- Read-along view that highlights the part being read; tap a part to jump to it.
+- Keeps the last brief on the phone, so it still plays with no signal.
+
+## Set up on iPhone (once)
+
+1. In this repo on GitHub: **Settings › General › Danger Zone › Change visibility › Public**.
+   This repo is only the app's code; your briefs stay in the private repo.
+2. **Settings › Pages**: Source **Deploy from a branch**, branch **main**, folder **/ (root)**, **Save**.
+   After a minute the app is at <https://bubbyfishspla.github.io/brief-player/>.
+3. Make a token at GitHub **Settings › Developer settings › Personal access tokens ›
+   Fine-grained tokens › Generate new token**: Repository access **Only select repositories ›
+   morning-brief**; Permissions **Contents: Read-only**; pick an expiration.
+4. Open the app link in **Safari**, tap **Share › Add to Home Screen**.
+5. Open **Brief from the Home Screen** (not in Safari; the two keep separate storage), paste the
+   token in Settings, tap **Save**.
+
+## Files
+
+| File | What |
+|---|---|
+| `index.html`, `style.css`, `app.js` | The app |
+| `sw.js` | Keeps the app working offline |
+| `manifest.webmanifest`, `icon-*.png` | Home Screen install |
