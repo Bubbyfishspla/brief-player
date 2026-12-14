@@ -10,6 +10,16 @@ const RECHECK_MS = 30000;
 const RECHECK_LIMIT = 20; // about 10 minutes of waiting for the audio
 const CHUNK_CHARS = 220; // must match tts/make_audio.py in the brief repo
 
+const ICONS = [
+  { id: "scout", name: "Scout" },
+  { id: "sunrise", name: "Sunrise" },
+  { id: "waves", name: "Waves" },
+  { id: "night", name: "Night" },
+  { id: "ocean", name: "Ocean" },
+  { id: "mono", name: "Mono" },
+  { id: "play", name: "Play" },
+];
+
 const $ = (id) => document.getElementById(id);
 const audio = $("audio");
 
@@ -18,6 +28,8 @@ const store = {
   set repo(v) { localStorage.setItem("repo", v); },
   get token() { return localStorage.getItem("token") || ""; },
   set token(v) { v ? localStorage.setItem("token", v) : localStorage.removeItem("token"); },
+  get icon() { const v = localStorage.getItem("icon"); return ICONS.some((i) => i.id === v) ? v : "scout"; },
+  set icon(v) { localStorage.setItem("icon", v); },
   get rate() { return parseFloat(localStorage.getItem("rate") || "1.05"); },
   set rate(v) { localStorage.setItem("rate", String(v)); },
 };
@@ -473,7 +485,7 @@ function updateMediaSession() {
     title: state.brief.title || "Morning brief",
     artist: "Morning Brief",
     album: $("subtitle").textContent,
-    artwork: [{ src: "icon-512.png", sizes: "512x512", type: "image/png" }],
+    artwork: [{ src: `icons/${store.icon}-512.png`, sizes: "512x512", type: "image/png" }],
   });
   const set = (action, fn) => { try { navigator.mediaSession.setActionHandler(action, fn); } catch {} };
   set("play", play);
@@ -485,12 +497,57 @@ function updateMediaSession() {
   set("seekto", (d) => { if (state.mode === "natural" && d.seekTime != null) audio.currentTime = d.seekTime; });
 }
 
+// ---------------------------------------------------------------- app icon
+// iOS copies the icon when the app is added to the Home Screen, so a pick made in Safari before
+// "Add to Home Screen" becomes the Home Screen icon. In the installed app a new pick changes the
+// lock-screen artwork, and the Home Screen icon changes after removing and re-adding the app.
+
+function isInstalled() {
+  return navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+}
+
+function applyIcon() {
+  const id = store.icon;
+  $("touch-icon").href = `icons/${id}-180.png`;
+  $("manifest-link").href = id === "scout" ? "manifest.webmanifest" : `manifest-${id}.webmanifest`;
+  updateMediaSession();
+}
+
+function renderIconGrid() {
+  const grid = $("icon-grid");
+  grid.replaceChildren();
+  for (const icon of ICONS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "icon-choice";
+    b.setAttribute("role", "radio");
+    b.setAttribute("aria-checked", String(icon.id === store.icon));
+    const img = document.createElement("img");
+    img.src = `icons/${icon.id}-180.png`;
+    img.alt = "";
+    const label = document.createElement("span");
+    label.textContent = icon.name;
+    b.append(img, label);
+    b.addEventListener("click", () => {
+      store.icon = icon.id;
+      applyIcon();
+      renderIconGrid();
+    });
+    grid.append(b);
+  }
+  grid.setAttribute("role", "radiogroup");
+  $("icon-hint").textContent = isInstalled()
+    ? "To see a new icon on your Home Screen, pick it in Safari, then remove Brief from your Home Screen and add it again. You'll need to paste your token again in the new copy."
+    : "Pick an icon before you tap Share › Add to Home Screen.";
+}
+
 // ---------------------------------------------------------------- settings
 
 function openSettings() {
   $("repo").value = store.repo;
   $("token").value = store.token;
   $("rate").value = store.rate;
+  renderIconGrid();
   $("settings-result").textContent = store.token ? "" : "Paste your read-only GitHub token to get started.";
   if (!$("settings").open) $("settings").showModal();
 }
@@ -538,6 +595,7 @@ $("settings-form").addEventListener("submit", async (ev) => {
 // ---------------------------------------------------------------- start
 
 $("greeting").textContent = timeOfDay();
+applyIcon();
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") {
     $("greeting").textContent = timeOfDay();

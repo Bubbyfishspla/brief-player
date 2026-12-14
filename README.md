@@ -8,6 +8,8 @@ it downloads the newest brief and its audio from a separate **private** repo
 - Keeps playing with the screen locked; lock-screen and CarPlay/headphone controls.
 - Read-along view that highlights the part being read; tap a part to jump to it.
 - Keeps the last brief on the phone, so it still plays with no signal.
+- Seven app icons to pick from (Settings › App icon). iOS copies the icon when you add the app,
+  so to change it later, pick the new one in Safari, then remove and re-add the app.
 
 ## Set up on iPhone (once)
 
@@ -18,7 +20,8 @@ it downloads the newest brief and its audio from a separate **private** repo
 3. Make a token at GitHub **Settings › Developer settings › Personal access tokens ›
    Fine-grained tokens › Generate new token**: Repository access **Only select repositories ›
    morning-brief**; Permissions **Contents: Read-only**; pick an expiration.
-4. Open the app link in **Safari**, tap **Share › Add to Home Screen**.
+4. Open the app link in **Safari**. In the Settings sheet that opens, pick an **App icon**
+   (you can Cancel without a token), then tap **Share › Add to Home Screen**.
 5. Open **Brief from the Home Screen** (not in Safari; the two keep separate storage), paste the
    token in Settings, tap **Save**.
 
@@ -28,4 +31,4 @@ it downloads the newest brief and its audio from a separate **private** repo
 |---|---|
 | `index.html`, `style.css`, `app.js` | The app |
 | `sw.js` | Keeps the app working offline |
-| `manifest.webmanifest`, `icon-*.png` | Home Screen install |
+| `manifest*.webmanifest`, `icons/` | Home Screen install, one manifest per icon choice |

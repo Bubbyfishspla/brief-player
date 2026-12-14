@@ -1,7 +1,10 @@
 // Keeps the app itself available offline. Brief data is never fetched through here: the page
 // talks to api.github.com directly and keeps its own saved copy.
-const SHELL = "brief-shell-v1";
-const FILES = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
+const SHELL = "brief-shell-v2";
+const ICONS = ["scout", "sunrise", "waves", "night", "ocean", "mono", "play"];
+const FILES = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest",
+  ...ICONS.filter((n) => n !== "scout").map((n) => `manifest-${n}.webmanifest`),
+  ...ICONS.flatMap((n) => [`icons/${n}-180.png`, `icons/${n}-192.png`, `icons/${n}-512.png`])];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(SHELL).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

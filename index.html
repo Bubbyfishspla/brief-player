@@ -10,8 +10,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Brief">
-  <link rel="apple-touch-icon" href="icon-180.png">
-  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" id="touch-icon" href="icons/scout-180.png">
+  <link rel="manifest" id="manifest-link" href="manifest.webmanifest">
   <link rel="stylesheet" href="style.css">
   <title>Morning Brief</title>
 </head>
@@ -77,6 +77,11 @@
       <label>iPhone voice speed (used only if the natural voice isn't ready)
         <input id="rate" type="range" min="0.8" max="1.4" step="0.05">
       </label>
+      <fieldset class="icons">
+        <legend>App icon</legend>
+        <div class="icon-grid" id="icon-grid"></div>
+        <p class="hint" id="icon-hint"></p>
+      </fieldset>
       <p class="hint" id="settings-result" role="status"></p>
       <div class="row">
         <button type="button" class="pill danger" id="forget">Forget token</button>
