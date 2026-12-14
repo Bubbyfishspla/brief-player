@@ -129,3 +129,5 @@ fieldset.icons legend { padding: 0; margin-bottom: 8px; font-size: 14px; font-we
 .icon-choice[aria-checked="true"] img { outline-color: var(--accent); }
 .icon-choice[aria-checked="true"] { color: var(--text); font-weight: 600; }
 .icon-choice span { display: block; margin-top: 4px; }
+fieldset.icons .hint { margin: 10px 0 0; }
+dialog { max-height: calc(100dvh - 40px); overflow-y: auto; }
