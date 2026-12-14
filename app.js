@@ -568,7 +568,7 @@ $("settings-form").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const repo = $("repo").value.trim().replace(/^https:\/\/github\.com\//, "").replace(/\/+$/, "");
   const token = $("token").value.trim();
-  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) { $("settings-result").textContent = "The repository should look like owner/name."; return; }
+  if (!/^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(repo) || /\/\.\.?$/.test(repo)) { $("settings-result").textContent = "The repository should look like owner/name."; return; }
   if (!token) { $("settings-result").textContent = "Paste a token first."; return; }
   const oldRepo = store.repo;
   const oldToken = store.token;
